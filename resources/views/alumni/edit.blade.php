@@ -1,154 +1,51 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Alumni</title>
-    @vite('resources/css/app.css')
-</head>
+@extends('layouts.app')
 
-<body class="bg-gray-100">
+@section('title', 'Edit Alumni')
+@section('heading', 'Edit Alumni')
 
-<div class="max-w-3xl mx-auto py-10 px-6">
+@section('content')
 
-    <!-- HEADER -->
-    <div class="flex justify-between items-center mb-6">
-        <a href="{{ url()->previous() }}" class="text-sm text-gray-500 hover:text-black">
-            ← Kembali
-        </a>
+<nav class="flex items-center gap-2 text-sm text-ink-muted mb-6">
+    <a href="{{ route('alumni.show', $data['id']) }}" class="hover:text-matcha-600 transition inline-flex items-center gap-1.5">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Detail Alumni
+    </a>
+    <span class="text-ink-muted">/</span>
+    <span class="text-ink-primary font-medium">Edit Data</span>
+</nav>
 
-        <h2 class="text-xl font-semibold">Edit Alumni</h2>
-
-        <div></div>
-    </div>
-
-    <!-- TOAST -->
-    <div id="toast" class="hidden fixed top-5 right-5 px-4 py-2 rounded-lg text-white"></div>
-
-    <!-- CARD -->
-    <div class="bg-white p-8 rounded-2xl border shadow-sm">
-
-        <form id="editForm">
-
-            <div class="grid grid-cols-2 gap-6">
-
-                <div class="col-span-2">
-                    <label class="text-sm text-gray-500">Nama</label>
-                    <input type="text" name="nama"
-                        value="{{ $data['nama'] }}"
-                        class="w-full mt-1 border px-4 py-2 rounded-lg">
-                </div>
-
-                <div>
-                    <label class="text-sm text-gray-500">NIM</label>
-                    <input type="text" name="nim"
-                        value="{{ $data['nim'] }}"
-                        class="w-full mt-1 border px-4 py-2 rounded-lg">
-                </div>
-
-                <div>
-                    <label class="text-sm text-gray-500">Prodi</label>
-                    <input type="text" name="prodi"
-                        value="{{ $data['prodi'] }}"
-                        class="w-full mt-1 border px-4 py-2 rounded-lg">
-                </div>
-
-                <div class="col-span-2">
-                    <label class="text-sm text-gray-500">Status Tracking</label>
-
-                    <select name="status_tracking"
-                        class="w-full mt-1 border px-4 py-2 rounded-lg">
-
-                        <option value="Belum Dilacak"
-                            {{ str_contains(strtolower($data['status_tracking']), 'belum') ? 'selected' : '' }}>
-                            Belum Dilacak
-                        </option>
-
-                        <option value="Sudah Dilacak"
-                            {{ str_contains(strtolower($data['status_tracking']), 'sudah') ? 'selected' : '' }}>
-                            Sudah Dilacak
-                        </option>
-
-                    </select>
-                </div>
-
-            </div>
-
-            <div class="mt-6 flex justify-end gap-3">
-
-                <a href="/dashboard"
-                   class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-200">
-                   Batal
-                </a>
-
-                <button type="submit"
-                    class="px-4 py-2 bg-black text-white rounded-lg text-sm">
-                    Update
-                </button>
-
-            </div>
-
-        </form>
-
-    </div>
-
+<div class="mb-6">
+    <h2 class="text-2xl font-semibold tracking-tight text-ink-primary">Edit Data Alumni</h2>
+    <p class="text-ink-secondary mt-1 text-sm">Lengkapi data tracking sesuai instruksi tugas.</p>
 </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+@if($errors->any())
+    <div class="mb-6 rounded-lg bg-red-50 border border-red-200 p-4 text-red-800">
+        <p class="font-semibold mb-2">Mohon perbaiki kesalahan berikut:</p>
+        <ul class="list-disc list-inside text-sm space-y-1">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
-    const form = document.getElementById('editForm');
-    const toast = document.getElementById('toast');
+<form method="POST" action="{{ route('alumni.update', $data['id']) }}" class="space-y-6">
+    @csrf
+    @method('PATCH')
 
-    form.addEventListener('submit', async function (e) {
-        e.preventDefault();
+    @include('alumni._form', ['data' => $data])
 
-        const formData = new FormData(form);
+    <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-6 border-t border-milk-300">
+        <a href="{{ route('alumni.show', $data['id']) }}" class="rounded-md border border-milk-400 px-5 py-2 text-sm font-medium text-ink-secondary hover:bg-milk-100 transition text-center">
+            Batal
+        </a>
+        <button type="submit" class="rounded-md bg-matcha-600 hover:bg-matcha-700 active:bg-matcha-800 px-5 py-2 text-sm font-semibold text-milk-100 transition">
+            Simpan Perubahan
+        </button>
+    </div>
+</form>
 
-        try {
-            const res = await fetch('/alumni/{{ $data['id'] }}/update', {
-    method: 'PATCH',
-    headers: {
-        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-        'Accept': 'application/json',
-        'Content-Type': 'application/x-www-form-urlencoded'
-    },
-    body: new URLSearchParams(formData)
-});
-
-            const result = await res.json();
-
-            if (result.success) {
-                showToast(result.message, true);
-
-                setTimeout(() => {
-                    window.location.href = '/dashboard';
-                }, 1200);
-
-            } else {
-                showToast(result.message || 'Gagal update', false);
-            }
-
-        } catch (err) {
-            console.error(err);
-            showToast('Error koneksi', false);
-        }
-    });
-
-    function showToast(message, success) {
-        toast.innerText = message;
-
-        toast.className =
-            "fixed top-5 right-5 px-4 py-2 rounded-lg text-white " +
-            (success ? "bg-black" : "bg-red-500");
-
-        toast.classList.remove("hidden");
-
-        setTimeout(() => {
-            toast.classList.add("hidden");
-        }, 2000);
-    }
-
-});
-</script>
-
-</body>
-</html>
+@endsection

@@ -85,8 +85,8 @@
         </div>
 
         @php
-            $tracked = $stats['tracked'] ?? 0;
-            $belumTracked = $stats['belum_tracked'] ?? 0;
+            $tracked = $stats['complete'] ?? ($stats['tracked'] ?? 0);
+            $belumTracked = $stats['incomplete'] ?? ($stats['belum_tracked'] ?? 0);
             $trackedPct = $total > 0 ? round(($tracked / $total) * 100, 1) : 0;
         @endphp
 
@@ -96,10 +96,10 @@
                     <p class="text-[32px] font-semibold tracking-tight text-ink-primary leading-none">
                         {{ $trackedPct }}<span class="text-lg text-ink-muted">%</span>
                     </p>
-                    <p class="text-xs text-ink-muted mt-1.5">{{ number_format($tracked, 0, ',', '.') }} dari {{ number_format($total, 0, ',', '.') }} alumni</p>
+                    <p class="text-xs text-ink-muted mt-1.5">{{ number_format($tracked, 0, ',', '.') }} dari {{ number_format($total, 0, ',', '.') }} alumni lengkap 8 poin</p>
                 </div>
                 <div class="text-right">
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted font-medium">Belum Dilacak</p>
+                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted font-medium">Belum Lengkap</p>
                     <p class="text-base font-semibold text-ink-primary mt-0.5">{{ number_format($belumTracked, 0, ',', '.') }}</p>
                 </div>
             </div>
@@ -110,11 +110,11 @@
 
         <div class="grid grid-cols-2 gap-3 pt-5 border-t border-milk-200">
             <div>
-                <p class="text-[11px] uppercase tracking-[0.12em] text-ink-muted font-medium">Sudah Dilacak</p>
+                <p class="text-[11px] uppercase tracking-[0.12em] text-ink-muted font-medium">Lengkap 8 Poin</p>
                 <p class="text-lg font-semibold text-ink-primary mt-1">{{ number_format($tracked, 0, ',', '.') }}</p>
             </div>
             <div>
-                <p class="text-[11px] uppercase tracking-[0.12em] text-ink-muted font-medium">Belum Dilacak</p>
+                <p class="text-[11px] uppercase tracking-[0.12em] text-ink-muted font-medium">Belum Lengkap</p>
                 <p class="text-lg font-semibold text-ink-primary mt-1">{{ number_format($belumTracked, 0, ',', '.') }}</p>
             </div>
         </div>

@@ -20,6 +20,13 @@
 
     <div class="flex gap-2">
         @if(auth()->user()->isAdmin())
+        <a href="{{ route('alumni.export', request()->query()) }}"
+           class="inline-flex items-center gap-2 rounded-md border border-milk-400 bg-white px-4 py-2 text-sm font-medium text-ink-secondary hover:bg-milk-100 transition">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l4-4m-4 4l-4-4M5 21h14"/>
+            </svg>
+            Export CSV
+        </a>
         <a href="{{ route('alumni.create') }}"
            class="inline-flex items-center gap-2 rounded-md bg-matcha-500 hover:bg-matcha-600 active:bg-matcha-700 px-4 py-2 text-sm font-medium text-milk-100 transition">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
@@ -33,7 +40,7 @@
 
 {{-- FILTER --}}
 <div class="bg-white rounded-lg border border-milk-300 p-5 mb-6">
-    <form method="GET" action="{{ route('alumni.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+    <form method="GET" action="{{ route('alumni.index') }}" class="grid grid-cols-1 md:grid-cols-6 gap-3">
 
         <div class="md:col-span-2">
             <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted mb-1.5">Cari</label>
@@ -67,14 +74,33 @@
             </select>
         </div>
 
-        <div class="md:col-span-4 flex gap-2 pt-1">
+        <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted mb-1.5">Kelengkapan</label>
+            <select name="kelengkapan" class="w-full rounded-md border border-milk-400 bg-white px-3 py-2 text-sm text-ink-primary focus:border-matcha-500 focus:ring-2 focus:ring-matcha-500/15 focus:outline-none transition">
+                <option value="">Semua</option>
+                <option value="lengkap" @selected(($kelengkapan ?? '')==='lengkap')>Lengkap 8 Poin</option>
+                <option value="belum_lengkap" @selected(($kelengkapan ?? '')==='belum_lengkap')>Belum Lengkap</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted mb-1.5">Data Kurang</label>
+            <select name="missing_field" class="w-full rounded-md border border-milk-400 bg-white px-3 py-2 text-sm text-ink-primary focus:border-matcha-500 focus:ring-2 focus:ring-matcha-500/15 focus:outline-none transition">
+                <option value="">Semua</option>
+                @foreach(($tracking_fields ?? []) as $field => $label)
+                    <option value="{{ $field }}" @selected(($missing_field ?? '')===$field)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="md:col-span-6 flex gap-2 pt-1">
             <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-ink-primary hover:bg-matcha-700 px-4 py-2 text-sm font-medium text-milk-100 transition">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                 </svg>
                 Terapkan Filter
             </button>
-            @if($search || $status_kerja || $status_tracking)
+            @if($search || $status_kerja || $status_tracking || ($missing_field ?? '') || ($kelengkapan ?? ''))
                 <a href="{{ route('alumni.index') }}" class="inline-flex items-center gap-2 rounded-md border border-milk-400 bg-white px-4 py-2 text-sm font-medium text-ink-secondary hover:bg-milk-100 transition">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -116,6 +142,7 @@
                         <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">Prodi</th>
                         <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">Pekerjaan</th>
                         <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">Status</th>
+                        <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">Kelengkapan</th>
                         <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">Tracking</th>
                         <th class="px-6 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">Aksi</th>
                     </tr>
@@ -156,6 +183,21 @@
                                 @else
                                     <span class="text-xs text-ink-muted">—</span>
                                 @endif
+                            </td>
+                            <td class="px-6 py-3">
+                                @php
+                                    $percent = $row['_tracking_percent'] ?? 0;
+                                    $missing = $row['_tracking_missing'] ?? [];
+                                @endphp
+                                <div class="min-w-[130px]">
+                                    <div class="flex items-center justify-between text-[11px] mb-1">
+                                        <span class="font-mono text-ink-primary">{{ $percent }}%</span>
+                                        <span class="text-ink-muted">{{ count($missing) }} kurang</span>
+                                    </div>
+                                    <div class="h-1.5 w-full rounded-full bg-milk-200 overflow-hidden">
+                                        <div class="h-full rounded-full {{ $percent === 100 ? 'bg-matcha-500' : 'bg-amber-500' }}" style="width: {{ min($percent, 100) }}%"></div>
+                                    </div>
+                                </div>
                             </td>
                             <td class="px-6 py-3">
                                 @if($tracked)

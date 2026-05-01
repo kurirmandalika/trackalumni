@@ -28,7 +28,10 @@
     $total = $stats['total'] ?? 0;
     $tracked = $stats['tracked'] ?? 0;
     $belumTracked = $stats['belum_tracked'] ?? 0;
+    $complete = $stats['complete'] ?? 0;
+    $incomplete = $stats['incomplete'] ?? 0;
     $trackedPct = $total > 0 ? round(($tracked / $total) * 100, 1) : 0;
+    $completePct = $total > 0 ? round(($complete / $total) * 100, 1) : 0;
 @endphp
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
@@ -39,15 +42,15 @@
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 p-5">
-        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Sudah Dilacak</p>
-        <p class="text-3xl font-extrabold text-emerald-600 mt-2">{{ number_format($tracked, 0, ',', '.') }}</p>
-        <p class="text-xs text-slate-400 mt-1">{{ $trackedPct }}% dari total</p>
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Lengkap 8 Poin</p>
+        <p class="text-3xl font-extrabold text-emerald-600 mt-2">{{ number_format($complete, 0, ',', '.') }}</p>
+        <p class="text-xs text-slate-400 mt-1">{{ $completePct }}% dari total</p>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 p-5">
-        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Belum Dilacak</p>
-        <p class="text-3xl font-extrabold text-amber-600 mt-2">{{ number_format($belumTracked, 0, ',', '.') }}</p>
-        <p class="text-xs text-slate-400 mt-1">{{ 100 - $trackedPct }}% sisa</p>
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Belum Lengkap</p>
+        <p class="text-3xl font-extrabold text-amber-600 mt-2">{{ number_format($incomplete, 0, ',', '.') }}</p>
+        <p class="text-xs text-slate-400 mt-1">{{ max(100 - $completePct, 0) }}% sisa</p>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 p-5">
@@ -92,15 +95,15 @@
     </div>
 </div>
 
-{{-- ================= CHART ROW 2: Data Kontak Tersedia ================= --}}
+{{-- ================= CHART ROW 2: Data Tracking Tersedia ================= --}}
 <div class="bg-white rounded-xl border border-slate-200 p-6 mb-6">
     <div class="flex items-start justify-between mb-5">
         <div>
-            <h3 class="text-base font-semibold text-slate-900">Ketersediaan Data Kontak & Sosmed</h3>
+            <h3 class="text-base font-semibold text-slate-900">Ketersediaan Data Tracking</h3>
             <p class="text-sm text-slate-500 mt-0.5">Berapa banyak alumni yang datanya sudah terisi per kategori</p>
         </div>
         <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
-            1-3
+            1-8
         </span>
     </div>
     <div class="relative h-80">
@@ -133,12 +136,18 @@
                         ['Status Kerja', 'Belum Terisi', $stats['belum_kerja'] ?? 0, 'slate'],
                         ['Tracking', 'Sudah Dilacak', $stats['tracked'] ?? 0, 'emerald'],
                         ['Tracking', 'Belum Dilacak', $stats['belum_tracked'] ?? 0, 'amber'],
+                        ['Tracking', 'Lengkap 8 Poin', $stats['complete'] ?? 0, 'emerald'],
+                        ['Tracking', 'Belum Lengkap', $stats['incomplete'] ?? 0, 'amber'],
                         ['Kontak', 'Punya Email', $stats['ada_email'] ?? 0, 'indigo'],
                         ['Kontak', 'Punya No HP', $stats['ada_nohp'] ?? 0, 'indigo'],
                         ['Sosmed', 'Punya LinkedIn', $stats['ada_linkedin'] ?? 0, 'blue'],
                         ['Sosmed', 'Punya Instagram', $stats['ada_instagram'] ?? 0, 'pink'],
                         ['Sosmed', 'Punya Facebook', $stats['ada_facebook'] ?? 0, 'blue'],
                         ['Sosmed', 'Punya TikTok', $stats['ada_tiktok'] ?? 0, 'slate'],
+                        ['Pekerjaan', 'Punya Tempat Kerja', $stats['ada_tempat_kerja'] ?? 0, 'emerald'],
+                        ['Pekerjaan', 'Punya Alamat Kerja', $stats['ada_alamat_kerja'] ?? 0, 'emerald'],
+                        ['Pekerjaan', 'Punya Posisi', $stats['ada_posisi'] ?? 0, 'emerald'],
+                        ['Pekerjaan', 'Punya Sosmed Perusahaan', $stats['ada_sosmed_perusahaan'] ?? 0, 'emerald'],
                     ];
                 @endphp
                 @foreach($rows as $r)
@@ -243,11 +252,11 @@
         }
     });
 
-    // ========== CHART 3: Kontak & Sosmed (Horizontal Bar) ==========
+    // ========== CHART 3: Tracking fields (Horizontal Bar) ==========
     new Chart(document.getElementById('chartKontak'), {
         type: 'bar',
         data: {
-            labels: ['Email', 'No HP', 'LinkedIn', 'Instagram', 'Facebook', 'TikTok'],
+            labels: ['Email', 'No HP', 'LinkedIn', 'Instagram', 'Facebook', 'TikTok', 'Tempat Kerja', 'Alamat Kerja', 'Posisi', 'Sosmed Perusahaan'],
             datasets: [{
                 label: 'Alumni dengan data terisi',
                 data: [
@@ -256,9 +265,13 @@
                     {{ (int)($stats['ada_linkedin'] ?? 0) }},
                     {{ (int)($stats['ada_instagram'] ?? 0) }},
                     {{ (int)($stats['ada_facebook'] ?? 0) }},
-                    {{ (int)($stats['ada_tiktok'] ?? 0) }}
+                    {{ (int)($stats['ada_tiktok'] ?? 0) }},
+                    {{ (int)($stats['ada_tempat_kerja'] ?? 0) }},
+                    {{ (int)($stats['ada_alamat_kerja'] ?? 0) }},
+                    {{ (int)($stats['ada_posisi'] ?? 0) }},
+                    {{ (int)($stats['ada_sosmed_perusahaan'] ?? 0) }}
                 ],
-                backgroundColor: ['#6366f1', '#8b5cf6', '#0ea5e9', '#ec4899', '#3b82f6', '#64748b'],
+                backgroundColor: ['#6366f1', '#8b5cf6', '#0ea5e9', '#ec4899', '#3b82f6', '#64748b', '#10b981', '#14b8a6', '#22c55e', '#0f766e'],
                 borderRadius: 6,
                 borderSkipped: false
             }]

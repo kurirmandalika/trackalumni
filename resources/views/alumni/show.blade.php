@@ -17,6 +17,8 @@
     };
     $tracking = strtolower($data['status_tracking'] ?? '');
     $tracked = str_contains($tracking, 'sudah');
+    $trackingPercent = $data['_tracking_percent'] ?? 0;
+    $trackingMissing = $data['_tracking_missing'] ?? [];
 @endphp
 
 {{-- Breadcrumb --}}
@@ -220,6 +222,25 @@
             <p class="text-sm {{ $tracked ? 'text-matcha-800' : 'text-ink-secondary' }}">
                 {{ $tracked ? 'Data sudah lengkap dilacak.' : 'Data belum lengkap dilacak.' }}
             </p>
+            <div class="mt-4">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="{{ $tracked ? 'text-matcha-800' : 'text-ink-secondary' }}">Kelengkapan 8 poin</span>
+                    <span class="font-mono {{ $tracked ? 'text-matcha-800' : 'text-ink-primary' }}">{{ $trackingPercent }}%</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-white/70 overflow-hidden">
+                    <div class="h-full rounded-full {{ $trackingPercent === 100 ? 'bg-matcha-500' : 'bg-amber-500' }}" style="width: {{ min($trackingPercent, 100) }}%"></div>
+                </div>
+            </div>
+            @if(count($trackingMissing) > 0)
+                <div class="mt-4">
+                    <p class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted mb-2">Data kurang</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach($trackingMissing as $label)
+                            <span class="rounded-full bg-white px-2 py-0.5 text-[11px] text-ink-secondary ring-1 ring-milk-300">{{ $label }}</span>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </section>
     </aside>
 </div>

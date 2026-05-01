@@ -12,6 +12,7 @@ use App\Http\Controllers\AlumniController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/login', [AuthController::class, 'showLogin']);
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 });
 
@@ -51,6 +52,7 @@ Route::middleware('auth')->group(function () {
 
     // CRUD — admin only
     Route::middleware('admin')->group(function () {
+        Route::get('/alumni/export', [AlumniController::class, 'export'])->name('alumni.export');
         Route::get('/alumni/create', [AlumniController::class, 'create'])->name('alumni.create');
         Route::post('/alumni', [AlumniController::class, 'store'])->name('alumni.store');
         Route::get('/alumni/{id}/edit', [AlumniController::class, 'edit'])
